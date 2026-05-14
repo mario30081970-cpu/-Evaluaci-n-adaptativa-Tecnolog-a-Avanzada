@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Evaluación Dinámica · Tecnología Avanzada · Banco 40 preguntas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2ff 0%, #fef7e0 100%);
+            font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .exam-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(1px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            padding: 1.8rem;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 4px solid #f39c12;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1a5f7a, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .badge-pool {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            background: #ede7f6;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            border: none;
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #1e6f9f;
+            color: white;
+        }
+        .btn-primary:hover { background: #0f5a84; transform: scale(1.02); }
+
+        .btn-warning {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-warning:hover { background: #d35400; }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover { background: #1e8449; }
+
+        .score-panel {
+            background: #fef5e7;
+            border-radius: 1.2rem;
+            padding: 0.7rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            font-weight: 700;
+            border-left: 6px solid #f39c12;
+        }
+
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            border-left: 8px solid #3498db;
+            transition: all 0.1s;
+        }
+
+        .question-card.correct-highlight {
+            border-left-color: #2ecc71;
+            background: #f0fff4;
+        }
+        .question-card.incorrect-highlight {
+            border-left-color: #e74c3c;
+            background: #fff6f5;
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e2a47;
+            margin-bottom: 1rem;
+            padding-right: 0.5rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin: 0.8rem 0 0.5rem 0;
+        }
+
+        .opt-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            cursor: pointer;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1rem;
+            background: #fefaf5;
+            border: 1.5px solid #e2dcd5;
+            transition: 0.1s;
+        }
+        .opt-item:hover {
+            background: #fff3e8;
+            border-color: #f39c12;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #e67e22;
+            border-radius: 50%;
+            margin-top: 0.15rem;
+            background: white;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            background-color: #e67e22;
+            box-shadow: inset 0 0 0 3px white;
+            border-color: #e67e22;
+        }
+
+        .opt-item label {
+            font-weight: 500;
+            font-size: 0.93rem;
+            line-height: 1.4;
+            color: #2c3e66;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .results-area {
+            margin-top: 1.8rem;
+            background: #fff7e8;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            border: 2px solid #ffb347;
+            display: none;
+        }
+        .results-area h3 {
+            color: #b45f06;
+            margin-bottom: 0.5rem;
+        }
+        .result-summary {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 0.5rem;
+        }
+        .result-detail {
+            max-height: 260px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+        .result-item {
+            padding: 0.3rem;
+            border-bottom: 1px solid #ffdd99;
+            display: flex;
+            gap: 8px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.5rem;
+            color: #b38f5a;
+        }
+
+        @media (max-width: 700px) {
+            .exam-container { padding: 1rem; }
+            .q-text { font-size: 0.95rem; }
+            .btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="exam-container">
+    <div class="header">
+        <h1>⚛️ Evaluación adaptativa · Tecnología Avanzada</h1>
+        <div style="font-size:0.8rem; color:#e67e22;">Banco de 40 preguntas (Cuántica + Semiconductores) | 10 preguntas aleatorias por examen</div>
+    </div>
+
+    <div class="badge-pool">
+        <span>📚 Banco total: <strong>40 preguntas</strong></span>
+        <span>🎲 Examen actual: <strong id="examLengthDisplay">10 preguntas</strong></span>
+        <span>🔄 Opciones mezcladas en cada versión → evita memorización</span>
+    </div>
+
+    <div class="action-bar">
+        <button id="newRandomExamBtn" class="btn btn-primary">🎲 Nuevo examen (10 preguntas)</button>
+        <button id="reshuffleOptionsBtn" class="btn btn-warning">🔀 Mezclar opciones (mismas preguntas)</button>
+        <button id="gradeExamBtn" class="btn btn-success">✅ Corregir y puntuar</button>
+    </div>
+
+    <div class="score-panel" id="liveStatsPanel">
+        <span>📋 Respuestas registradas: <span id="answeredCount">0</span> / <span id="totalQuestionsDisplay">10</span></span>
+        <span>⭐ Puntuación actual: <span id="currentScorePreview">0</span> pts</span>
+        <span>🎯 Cada acierto = 1 punto (máx 10)</span>
+    </div>
+
+    <div id="questionsRenderArea" class="questions-grid">
+        <div style="text-align:center; padding:2rem;">Cargando evaluación...</div>
+    </div>
+
+    <div id="resultsPanel" class="results-area"></div>
+    <footer>📌 Selecciona una opción por pregunta. <strong>Nuevo examen</strong> elige 10 preguntas distintas del banco. <strong>Mezclar opciones</strong> reordena las alternativas sin cambiar las preguntas. Al corregir se muestra puntuación y aciertos/fallos.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // BANCO DE 40 PREGUNTAS (unión de Arquitectura Cuántica + Semiconductores)
+    // --------------------------------------------------------------
+    // 20 preguntas de Cuántica (extraídas del primer archivo)
+    const quantumQuestions = [
+        { text: "En un nodo semiconductor de 2nm, el efecto túnel se considera un 'bug' crítico, mientras que en un procesador cuántico superconductor es una 'feature' esencial. ¿Cuál es la razón técnica fundamental de esta divergencia funcional?",
+          options: ["La necesidad de eliminar la disipación de calor por efecto Joule en circuitos de alta densidad.", "El uso del túnel de pares de Cooper a través de un aislante para definir los niveles de energía del qubit.", "La transición de una variable escalar discreta a un vector de estado en un espacio de Hilbert.", "El blindaje contra radiación ionizante mediante instalaciones subterráneas para proteger la barrera física."],
+          correctLetter: "b" },
+        { text: "Si un algoritmo cuántico requiere mantener la coherencia durante un tiempo de ejecución de 5 segundos, ¿qué arquitectura física sería, en teoría, la única capaz de soportarlo según los tiempos de coherencia de 2025?",
+          options: ["Circuitos Superconductores (~100 μs).", "Iones Atrapados (~10 s).", "Átomos Neutros (~1 s).", "Procesadores NISQ de 1,000 qubits físicos."],
+          correctLetter: "b" },
+        { text: "Durante la medición de un qubit en estado de superposición $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$, se observa que el sistema colapsa siempre al polo $|0\\rangle$. ¿Qué diagnóstico es el más probable si este comportamiento es sistemático y no probabilístico?",
+          options: ["El qubit ha sufrido una interacción violenta con el mundo macroscópico antes de la medición.", "Las amplitudes de probabilidad $\\alpha$ y $\\beta$ son iguales a $1/\\sqrt{2}$.", "Se ha violado la condición de normalización $|\\alpha|^2 + |\\beta|^2 = 1$.", "Existe un ruido térmico excesivo que excita el qubit fuera de su subespacio de operación."],
+          correctLetter: "a" },
+        { text: "En la infraestructura criogénica de un procesador superconductor, se detecta un aumento en el error de fase (Ruido $T_2$). ¿En qué componente del 'Andamiaje Térmico' debería centrarse la inspección técnica?",
+          options: ["En el refrigerador de dilución, buscando fallos en la mezcla de isótopos $^3He$ y $^4He$.", "En los escudos térmicos de 50 K a 4 K para filtrar el ruido térmico.", "En el blindaje electromagnético de mu-metal para mitigar campos magnéticos.", "En los generadores de pulsos de microondas a temperatura ambiente (300 K)."],
+          correctLetter: "c" },
+        { text: "¿Por qué el entrelazamiento cuántico se describe como una correlación 'no-local' que habilita el paralelismo masivo?",
+          options: ["Porque permite que dos qubits en diferentes estados de Bell operen a 15 mK simultáneamente.", "Porque el estado de un qubit no puede describirse independientemente del otro, permitiendo cálculos en un espacio de $2^n$ dimensiones.", "Porque la información de fase se transmite a través de cables coaxiales con atenuadores entre 50 K y 4 K.", "Porque elimina la necesidad de compuertas unitarias al usar álgebra de Boole avanzada."],
+          correctLetter: "b" },
+        { text: "Un ingeniero intenta escalar un procesador de Iones Atrapados a 1 millón de qubits físicos para lograr tolerancia a fallos. ¿Cuál es el principal obstáculo arquitectónico según las fuentes?",
+          options: ["La corta vida útil de la Unión Josephson en entornos de vacío.", "La dificultad técnica de escalar masivamente las trampas de Paul electromagnéticas.", "La tasa de error por puerta, que es superior al 1% en esta arquitectura.", "La falta de aplicaciones en química cuántica para esta tecnología específica."],
+          correctLetter: "b" },
+        { text: "En el contexto de la Era NISQ, ¿cuál es la implicación técnica de no contar con Corrección de Errores Cuánticos (QEC)?",
+          options: ["El procesador no puede operar por debajo de los 15 mK.", "El ruido se acumula exponencialmente, limitando la profundidad de ejecución del algoritmo.", "No es posible realizar una integración híbrida con nodos clásicos.", "Los qubits deben ser necesariamente de naturaleza escalar discreta."],
+          correctLetter: "b" },
+        { text: "Si un sistema cuántico muestra una alta tasa de colapso destructivo prematuro debido a impactos de rayos cósmicos en el sustrato, ¿qué medida de ingeniería avanzada se recomienda?",
+          options: ["Incrementar la precisión de la litografía en las salas blancas.", "Utilizar una mezcla más rica de isótopos de Helio en el refrigerador de dilución.", "Realizar la instalación del hardware en instalaciones subterráneas.", "Sustituir el álgebra de Boole por compuertas unitarias más robustas."],
+          correctLetter: "c" },
+        { text: "Al diseñar la interfaz entre un 'Classical Node' y un 'Quantum Node', se identifica un cuello de botella de latencia. ¿Cuál es el origen físico de este retraso según el flujo de arquitectura?",
+          options: ["La velocidad del entrelazamiento entre los qubits de Bell.", "El 'salto térmico' y la red de comunicación entre los 300 K y los mK.", "La conversión de qubits en bits dentro de la esfera de Bloch.", "El tiempo que tarda el refrigerador de dilución en absorber calor continuamente."],
+          correctLetter: "b" },
+        { text: "¿Cuál es la diferencia fundamental entre la superposición cuántica y el concepto erróneo de 'estar en dos estados a la vez'?",
+          options: ["La superposición es una variable escalar discreta que cambia entre 0 y 1 rápidamente.", "Es una combinación lineal de vectores base con amplitudes complejas ($\\alpha$ y $\\beta$).", "Es un proceso físico irreversible que ocurre únicamente durante la medición.", "Depende de la redundancia clásica y los códigos ECC del semiconductor."],
+          correctLetter: "b" },
+        { text: "Un procesador de Átomos Neutros utiliza arrays 2D reconfigurables. ¿Qué tecnología permite esta manipulación dinámica de la arquitectura?",
+          options: ["Uniones Josephson operando a niveles de energía anarmónicos.", "Pinzas ópticas láser.", "Refrigeradores de dilución de última generación (100 mK).", "Capas de aislamiento y atenuación de 4 K."],
+          correctLetter: "b" },
+        { text: "Para crear un único 'Qubit Lógico' perfecto, ¿cuántos qubits físicos ruidosos se estima que se requieren mediante el código de superficie?",
+          options: ["Exactamente 2, para formar un estado de Bell.", "Aproximadamente 1,000 qubits físicos.", "Entre 50 y 1,000, dependiendo de si es la era NISQ.", "Un millón de qubits físicos para superar el umbral de los 15 mK."],
+          correctLetter: "b" },
+        { text: "¿Qué fenómeno físico ocurre en el 'Plano Cuántico' a 15 mK que es 180 veces más frío que el espacio profundo?",
+          options: ["La electrónica de control ambiental alcanza su máxima eficiencia de cómputo.", "El procesador superconductor opera eliminando la excitación térmica de los qubits.", "Los cables coaxiales filtran el ruido mediante atenuadores de helio líquido.", "Se alcanza el TRL 9 en la escala de madurez industrial."],
+          correctLetter: "b" },
+        { text: "En la notación de Dirac $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$, si queremos conocer la probabilidad de obtener un '1' al medir, ¿qué operación debemos realizar?",
+          options: ["Calcular el valor absoluto de la amplitud de fase $\\alpha$.", "Determinar el cuadrado del módulo de la amplitud $\\beta$ ($|\\beta|^2$).", "Sumar las amplitudes $\\alpha + \\beta$ y normalizarlas a 15 mK.", "Medir la posición del vector en el eje Y de la esfera de Bloch."],
+          correctLetter: "b" },
+        { text: "¿Qué componente del procesador cuántico es responsable de absorber calor continuamente mediante la dilución de isótopos?",
+          options: ["El blindaje electromagnético de mu-metal.", "El corazón del sistema: la mezcla de $^3He$ y $^4He$ en el refrigerador de dilución.", "Las pinzas ópticas láser en el array 2D.", "Los DACs precisos a nanosegundos en la etapa de 300 K."],
+          correctLetter: "b" },
+        { text: "Un sistema muestra errores frecuentes debido a impurezas en los óxidos de las uniones Josephson. ¿Qué área de la cadena de suministro debe ser auditada?",
+          options: ["El diseño de los algoritmos de optimización de carteras.", "La litografía de precisión y la pureza en las salas blancas.", "El sistema de redundancia clásica ECC en el nodo de silicio.", "La conectividad de red en el clúster heterogéneo."],
+          correctLetter: "b" },
+        { text: "Al comparar un Bit clásico con un Qubit, ¿cuál es la diferencia en sus operaciones fundamentales?",
+          options: ["El Bit usa compuertas unitarias y el Qubit usa álgebra de Boole.", "El Bit usa AND/OR/NOT; el Qubit usa compuertas unitarias en el espacio de Hilbert.", "El Bit es extremadamente frágil y el Qubit es robusto frente al ruido.", "El Bit opera a 15 mK y el Qubit a temperatura ambiente (300 K)."],
+          correctLetter: "b" },
+        { text: "¿Por qué se afirma que el futuro de la computación es 'inexorablemente híbrido'?",
+          options: ["Porque los procesadores cuánticos reemplazarán totalmente al silicio en 2025.", "Porque ambas tecnologías son complementarias: la QPU actúa como un acelerador especializado integrado en clústeres clásicos.", "Porque el entrelazamiento permite que los bits clásicos se conviertan en qubits a temperatura ambiente.", "Porque los códigos LDPC cuánticos requieren de la Ley de Moore para escalar."],
+          correctLetter: "b" },
+        { text: "¿Cuál es el nivel de Madurez Industrial (TRL) actual de la computación cuántica comparado con la tecnología de semiconductores?",
+          options: ["Cuántica TRL 9; Semiconductor TRL 4-5.", "Ambas tecnologías están en TRL 9.", "Cuántica TRL 4-5 (prototipos); Semiconductor TRL 9 (ecosistema masivo).", "No existe una escala de TRL aplicable a sistemas criogénicos."],
+          correctLetter: "c" },
+        { text: "Si un vector de estado en la Esfera de Bloch pierde su información de fase y amplitud previa tras una lectura, ¿qué proceso ha ocurrido?",
+          options: ["Una optimización de rutas y carteras financieras.", "Un colapso destructivo irreversible por medición en la base computacional.", "Una transición exitosa de un Bit a un Qubit mediante efecto túnel.", "Un incremento en el tiempo de coherencia de los Átomos Neutros."],
+          correctLetter: "b" }
+    ];
+
+    // 20 preguntas de Semiconductores (extraídas del segundo archivo)
+    const semiconductorQuestions = [
+        { text: "Un dispositivo semiconductor presenta un fallo de rendimiento al operar a temperaturas elevadas, mostrando un aumento descontrolado de la corriente de fuga. ¿Cuál es la causa física más probable según la teoría de bandas?",
+          options: ["El estrechamiento de la banda de valencia por agitación térmica.", "El solapamiento de las bandas de conducción y valencia, convirtiéndolo en metal.", "El aumento de la densidad de portadores intrínsecos que superan el bandgap estrecho.", "Una reducción en el nivel de Fermi que desplaza a los portadores hacia el núcleo atómico."],
+          correctLetter: "c" },
+        { text: "En el diseño de un transistor de alta velocidad para redes 6G que operarán en bandas de terahercios, ¿por qué se preferiría el nitruro de indio y galio (InGaN) sobre el silicio puro?",
+          options: ["Porque el silicio tiene un gap directo que genera interferencias ópticas.", "Debido a la necesidad de materiales con mayor movilidad y capacidades de procesamiento de señal en frecuencias extremas.", "Porque el silicio no es compatible con las antenas masivas MIMO.", "Debido a que el InGaN tiene una conductividad térmica superior a la del cobre."],
+          correctLetter: "b" },
+        { text: "Si se requiere diseñar un inversor para un vehículo eléctrico que soporte tensiones de varios kilovoltios y temperaturas de hasta 600°C, ¿cuál es la selección de material más técnica y por qué?",
+          options: ["GaN, por su capacidad de switching en decenas de MHz.", "GaAs, por su alta movilidad electrónica de 8500 cm²/V·s.", "SiC, por su banda ancha (3.2 eV) y su conductividad térmica excepcional de 4.9 W/cm·K.", "Silicio-Germanio, para aprovechar la tensión mecánica en la red cristalina."],
+          correctLetter: "c" },
+        { text: "Durante el dopado de silicio con Boro (trivalente), se observa que el nivel de Fermi se desplaza. ¿Hacia dónde se desplaza y cuál es la consecuencia en los portadores?",
+          options: ["Hacia la banda de conducción, aumentando los electrones.", "Hacia el centro del gap, equilibrando huecos y electrones.", "Hacia la banda de valencia, estableciendo los huecos como portadores mayoritarios.", "Fuera del cristal, reduciendo la conductividad total."],
+          correctLetter: "c" },
+        { text: "¿Cuál es la ventaja diagnóstica de utilizar una arquitectura de chiplets en lugar de un diseño monolítico en nodos de 3nm?",
+          options: ["Permite que todo el chip se fabrique en el nodo de 3nm para reducir costes.", "Mejora el rendimiento (yield) al reducir la probabilidad de defectos en dados más pequeños.", "Elimina la necesidad de buses de interconexión de alto ancho de banda.", "Reduce el consumo de energía al usar solo materiales de gap indirecto."],
+          correctLetter: "b" },
+        { text: "Un ingeniero detecta que un láser de semiconductor basado en silicio tiene una eficiencia de emisión de fotones extremadamente pobre. ¿A qué se debe esto técnicamente?",
+          options: ["A que el silicio tiene un bandgap demasiado ancho (8 eV).", "Al dopado excesivo con fósforo que bloquea la luz.", "A la naturaleza del gap indirecto del silicio, que dificulta la recombinación eficiente para emitir fotones.", "A la baja conductividad térmica del silicio que sobrecalienta el láser."],
+          correctLetter: "c" },
+        { text: "En la cadena de valor de semiconductores, ¿cuál es el riesgo geopolítico crítico identificado en 2026 respecto a la fabricación avanzada?",
+          options: ["La dependencia total de Europa en el diseño de herramientas EDA.", "La concentración de casi el 90% del mercado de chips sub-7nm en una sola región (Taiwán/TSMC).", "El agotamiento de las reservas mundiales de arena para obtener silicio.", "La falta de estándares de interconexión como el UCIe."],
+          correctLetter: "b" },
+        { text: "Al analizar una unión PN en polarización inversa, ¿qué sucede con la zona de agotamiento (depletion region) y el flujo de corriente?",
+          options: ["La zona de agotamiento desaparece, permitiendo el flujo de corriente.", "La zona de agotamiento se estrecha, facilitando la difusión de portadores.", "La zona de agotamiento actúa como una válvula bloqueando el flujo de corriente.", "Los portadores mayoritarios se multiplican exponencialmente."],
+          correctLetter: "c" },
+        { text: "¿Por qué el material SiGe es vital para la infraestructura 5G y sistemas de radar modernos?",
+          options: ["Porque es el material más barato para fabricar CPUs de escritorio.", "Porque mejora la movilidad de los huecos mediante tensión mecánica, siendo ideal para transistores de radiofrecuencia de altísima velocidad.", "Debido a que emite luz azul de alta intensidad de forma natural.", "Porque sustituye por completo la necesidad de dopado tipo N."],
+          correctLetter: "b" },
+        { text: "En el contexto de la Inteligencia Artificial, ¿qué define al paradigma de 'Arquitectura Específica por Dominio' (DSA)?",
+          options: ["El uso de GPUs genéricas para cualquier tarea de oficina.", "El diseño de silicio personalizado (como TPUs o chips de Apple) optimizado para cargas de trabajo de IA específicas.", "La fabricación de chips únicamente en nodos de 28nm para estabilidad.", "La eliminación de los núcleos de cómputo en paralelo."],
+          correctLetter: "b" },
+        { text: "¿Qué característica técnica hace que el GaN sea ideal para cargadores de smartphones ultracompactos en comparación con el silicio tradicional?",
+          options: ["Su capacidad de operar a frecuencias de switching de decenas de MHz con pérdidas mínimas.", "Que no requiere ningún tipo de encapsulado térmico.", "Que es un material flexible que se dobla fácilmente.", "Su bajísima movilidad electrónica que evita chispas."],
+          correctLetter: "a" },
+        { text: "Un biosensor implantable necesita monitorizar glucosa sin usar baterías externas. ¿Qué tecnología descrita permite esto?",
+          options: ["Litografía EUV de 2nm.", "Cosecha de energía (energy harvesting) y comunicación de bajo consumo (NFC/Bluetooth).", "El uso de transistores BJT de alta potencia.", "La integración de memorias HBM3 apiladas en 3D."],
+          correctLetter: "b" },
+        { text: "Si un semiconductor tiene un bandgap de 1.12 eV y otro de 3.4 eV, ¿cuál de las siguientes afirmaciones es un diagnóstico correcto sobre su comportamiento?",
+          options: ["El de 3.4 eV es un conductor metálico a temperatura ambiente.", "El de 1.12 eV (Silicio) es más propenso a fallos por temperatura que el de 3.4 eV (GaN) debido a su gap más estrecho.", "El de 3.4 eV es ideal para comunicaciones de fibra óptica por su gap indirecto.", "Ambos requieren 8 eV para permitir el flujo de electrones libres."],
+          correctLetter: "b" },
+        { text: "¿Cuál es la función técnica del estándar UCIe en las nuevas arquitecturas de procesadores?",
+          options: ["Regular el precio de mercado de los sustratos de GaAs.", "Interconectar chiplets de distintos fabricantes y nodos dentro de un mismo encapsulado.", "Definir el límite máximo de transistores según la Ley de Moore.", "Controlar la exportación de máquinas de litografía de Holanda."],
+          correctLetter: "b" },
+        { text: "En un material tipo N, ¿cuál es el origen del portador mayoritario?",
+          options: ["Vacancias electrónicas creadas por átomos de boro.", "Electrones adicionales no enlazados aportados por átomos pentavalentes como el fósforo.", "Fotones de luz visible que chocan con la banda de valencia.", "La zona de agotamiento que atrae protones del núcleo."],
+          correctLetter: "b" },
+        { text: "¿Qué diferencia técnica fundamental existe entre una GPU Hopper (NVIDIA) y una arquitectura de chiplets como AMD Genoa?",
+          options: ["Hopper es un SoC monolítico de alta densidad, mientras que Genoa usa la desintegración modular en chiplets.", "Hopper usa solo silicio-germanio y Genoa usa arseniuro de galio.", "Hopper no tiene transistores y funciona solo con fotónica.", "Genoa es un biosensor implantable y Hopper es para vehículos eléctricos."],
+          correctLetter: "a" },
+        { text: "Un dispositivo de red HVDC (corriente continua de alta tensión) requiere un material que disipe calor eficientemente. ¿Cuál elegiría basándose en su conductividad térmica?",
+          options: ["GaAs (0.46 W/cm·K).", "Si (1.5 W/cm·K).", "SiC (4.9 W/cm·K).", "SiO₂ (>8 eV)."],
+          correctLetter: "c" },
+        { text: "¿Por qué el empaquetado avanzado 3D (como CoWoS o Foveros) se considera la 'nueva ley de Moore'?",
+          options: ["Porque permite reducir el tamaño de los átomos de silicio por debajo de 1nm.", "Porque el progreso tecnológico migra de reducir el nodo de proceso a la integración y escalabilidad modular en 3D.", "Porque elimina el uso de semiconductores en los ordenadores.", "Porque permite que los chips funcionen sin necesidad de electricidad."],
+          correctLetter: "b" },
+        { text: "¿Cuál es el papel del Arseniuro de Galio (GaAs) en las comunicaciones satelitales?",
+          options: ["Es el material de menor coste para grandes infraestructuras.", "Se usa por su alta movilidad electrónica (~8500 cm²/V·s) y su eficiencia en optoelectrónica por su gap directo.", "Es el estándar para biosensores de glucosa por su flexibilidad.", "Se utiliza para fabricar los sustratos de las memorias de almacenamiento masivo."],
+          correctLetter: "b" },
+        { text: "En un 'Vehículo Definido por Software' (SDV), ¿cuál es la función de los SoCs de 5nm como NVIDIA DRIVE Thor?",
+          options: ["Gestionar únicamente el encendido de las luces del coche.", "Centralizar el procesamiento de múltiples funciones como seguridad activa (LiDAR, visión), ADAS e infoentretenimiento.", "Reemplazar todos los componentes mecánicos por transistores GaAs.", "Reducir el número de chips del coche a exactamente uno para evitar el calor."],
+          correctLetter: "b" }
+    ];
+
+    // Combinar ambos bancos
+    const MASTER_BANK = [...quantumQuestions, ...semiconductorQuestions];
+    // Verificar que sean 40
+    console.assert(MASTER_BANK.length === 40, "El banco debe tener 40 preguntas");
+
+    // Enriquecer cada pregunta con el texto correcto de la opción
+    function enrichWithCorrectText(question) {
+        const letters = ['a', 'b', 'c', 'd'];
+        const idx = letters.indexOf(question.correctLetter);
+        const correctText = question.options[idx];
+        return { ...question, correctAnswerText: correctText };
+    }
+
+    const enrichedBank = MASTER_BANK.map(q => enrichWithCorrectText(q));
+
+    // ----- ESTADO GLOBAL -----
+    let currentExamQuestions = [];        // { base, shuffledOptions, correctAnswerText }
+    let userSelections = [];              // respuestas actuales (texto de opción)
+    let graded = false;
+
+    // Elementos DOM
+    const renderArea = document.getElementById('questionsRenderArea');
+    const newExamBtn = document.getElementById('newRandomExamBtn');
+    const reshuffleBtn = document.getElementById('reshuffleOptionsBtn');
+    const gradeBtn = document.getElementById('gradeExamBtn');
+    const answeredSpan = document.getElementById('answeredCount');
+    const previewScoreSpan = document.getElementById('currentScorePreview');
+    const totalQSpan = document.getElementById('totalQuestionsDisplay');
+    const resultsPanelDiv = document.getElementById('resultsPanel');
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function selectRandomQuestions(n) {
+        const shuffled = shuffleArray([...enrichedBank]);
+        return shuffled.slice(0, n);
+    }
+
+    function buildShuffledVersion(baseQ) {
+        const shuffledOpts = shuffleArray([...baseQ.options]);
+        return {
+            base: baseQ,
+            shuffledOptions: shuffledOpts,
+            correctAnswerText: baseQ.correctAnswerText
+        };
+    }
+
+    function generateBrandNewExam() {
+        const randomQs = selectRandomQuestions(10);
+        currentExamQuestions = randomQs.map(q => buildShuffledVersion(q));
+        userSelections = new Array(10).fill(null);
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        renderExam();
+        updateStats();
+    }
+
+    function reshuffleCurrentOptions() {
+        if (!currentExamQuestions.length) return;
+        currentExamQuestions = currentExamQuestions.map(item => {
+            const freshShuffle = shuffleArray([...item.base.options]);
+            return {
+                base: item.base,
+                shuffledOptions: freshShuffle,
+                correctAnswerText: item.base.correctAnswerText
+            };
+        });
+        userSelections = new Array(10).fill(null);
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        renderExam();
+        updateStats();
+    }
+
+    function updateStats() {
+        const answered = userSelections.filter(s => s !== null).length;
+        answeredSpan.textContent = answered;
+        let preview = 0;
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            if (userSelections[i] && userSelections[i] === currentExamQuestions[i].correctAnswerText) preview++;
+        }
+        previewScoreSpan.textContent = preview;
+    }
+
+    function handleAnswerChange(qIndex, selectedText) {
+        userSelections[qIndex] = selectedText;
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        updateStats();
+        renderExam(); // refrescar para quitar highlights
+    }
+
+    function gradeAndShowResults() {
+        if (!currentExamQuestions.length) return;
+        let correctCount = 0;
+        const details = [];
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const userOpt = userSelections[i];
+            const isCorrect = (userOpt && userOpt === currentExamQuestions[i].correctAnswerText);
+            if (isCorrect) correctCount++;
+            const status = isCorrect ? '✅' : '❌';
+            const userShow = userOpt ? (userOpt.length > 60 ? userOpt.substring(0,60)+'…' : userOpt) : '—';
+            const correctShow = currentExamQuestions[i].correctAnswerText.length > 60 ? currentExamQuestions[i].correctAnswerText.substring(0,60)+'…' : currentExamQuestions[i].correctAnswerText;
+            details.push(`${status} Pregunta ${i+1}: Tu respuesta: ${userShow} | Correcta: ${correctShow}`);
+        }
+        const percent = Math.round((correctCount/10)*100);
+        resultsPanelDiv.innerHTML = `
+            <h3>📋 Resultado oficial</h3>
+            <div class="result-summary">🎯 Aciertos: ${correctCount} de 10 (${percent}%) → Puntuación: ${correctCount} punto(s)</div>
+            <div class="result-detail">${details.map(d => `<div class="result-item">${d}</div>`).join('')}</div>
+            <button id="closeResultsBtn" style="margin-top:12px; background:#e67e22; color:white; border:none; padding:6px 16px; border-radius:40px; cursor:pointer;">✖ Cerrar resumen</button>
+        `;
+        resultsPanelDiv.style.display = 'block';
+        document.getElementById('closeResultsBtn')?.addEventListener('click', () => {
+            resultsPanelDiv.style.display = 'none';
+        });
+        graded = true;
+        renderExam();
+    }
+
+    function renderExam() {
+        if (!currentExamQuestions.length) {
+            renderArea.innerHTML = '<div style="padding:2rem; text-align:center;">⚠️ No hay preguntas. Genera un nuevo examen.</div>';
+            return;
+        }
+        let html = '';
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const qData = currentExamQuestions[i];
+            const selected = userSelections[i];
+            const isGradedCorrect = (graded && selected === qData.correctAnswerText);
+            const isGradedWrong = (graded && selected !== null && selected !== qData.correctAnswerText);
+            let addClass = '';
+            if (graded && isGradedCorrect) addClass = 'correct-highlight';
+            if (graded && isGradedWrong) addClass = 'incorrect-highlight';
+
+            html += `<div class="question-card ${addClass}" data-qidx="${i}">
+                        <div class="q-text">${i+1}. ${escapeHtml(qData.base.text)}</div>
+                        <div class="options-list">`;
+            for (let optIdx = 0; optIdx < qData.shuffledOptions.length; optIdx++) {
+                const optText = qData.shuffledOptions[optIdx];
+                const radioId = `q_${i}_opt_${optIdx}`;
+                const isChecked = (selected === optText);
+                const prefix = String.fromCharCode(65+optIdx);
+                html += `<div class="opt-item" data-opt-text="${escapeHtml(optText)}">
+                            <input type="radio" name="question_${i}" id="${radioId}" value="${escapeHtml(optText)}" ${isChecked ? 'checked' : ''}>
+                            <label for="${radioId}"><strong>${prefix}.</strong> ${escapeHtml(optText)}</label>
+                         </div>`;
+            }
+            if (graded && selected && selected !== qData.correctAnswerText) {
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#e74c3c;">⚠️ Incorrecto. Respuesta correcta: ${escapeHtml(qData.correctAnswerText)}</div>`;
+            } else if (graded && selected && selected === qData.correctAnswerText) {
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#2ecc71;">✓ Correcto (+1 punto)</div>`;
+            } else if (graded && !selected) {
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#e67e22;">❓ Sin respuesta (0 puntos)</div>`;
+            }
+            html += `</div></div>`;
+        }
+        renderArea.innerHTML = html;
+
+        // Bind eventos
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const radios = document.querySelectorAll(`input[name="question_${i}"]`);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    handleAnswerChange(i, e.target.value);
+                });
+            });
+            const optDivs = document.querySelectorAll(`.question-card[data-qidx="${i}"] .opt-item`);
+            optDivs.forEach(div => {
+                div.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'INPUT') {
+                        const inp = div.querySelector('input');
+                        if (inp && !inp.checked) {
+                            inp.checked = true;
+                            handleAnswerChange(i, inp.value);
+                        }
+                    }
+                });
+            });
+        }
+        totalQSpan.textContent = currentExamQuestions.length;
+        updateStats();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Eventos principales
+    newExamBtn.addEventListener('click', () => generateBrandNewExam());
+    reshuffleBtn.addEventListener('click', () => reshuffleCurrentOptions());
+    gradeBtn.addEventListener('click', () => gradeAndShowResults());
+
+    generateBrandNewExam();
+</script>
+</body>
+</html>
